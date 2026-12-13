@@ -28,16 +28,50 @@ function median (values) {
     : sorted[mid]
 }
 
-function sendRequests (port, total, concurrency) {
-  const agent = new http.Agent({
-    keepAlive: true,
-    maxSockets: concurrency
-  })
+function verifyResponse (port, agent) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({
+      host: '127.0.0.1',
+      port,
+      path: '/test',
+      agent
+    }, (res) => {
+      let body = ''
+      res.setEncoding('utf8')
+      res.on('data', (chunk) => {
+        body += chunk
+      })
+      res.on('end', () => {
+        if (res.statusCode !== 200) {
+          reject(new Error(`Unexpected status code: ${res.statusCode}`))
+          return
+        }
+        if (!body) {
+          reject(new Error('Expected non-empty request id in HTTP response'))
+          return
+        }
+        resolve()
+      })
+      res.on('error', reject)
+    })
 
+    req.on('error', reject)
+    req.end()
+  })
+}
+
+function sendRequests (port, total, concurrency, agent) {
   return new Promise((resolve, reject) => {
     let sent = 0
     let completed = 0
     let failed = false
+
+    const fail = (err) => {
+      if (!failed) {
+        failed = true
+        reject(err)
+      }
+    }
 
     const next = () => {
       if (failed || sent >= total) {
@@ -50,20 +84,18 @@ function sendRequests (port, total, concurrency) {
         path: '/test',
         agent
       }, (res) => {
+        res.on('error', fail)
         res.resume()
         res.on('end', () => {
           if (failed) {
             return
           }
           if (res.statusCode !== 200) {
-            failed = true
-            agent.destroy()
-            reject(new Error(`Unexpected status code: ${res.statusCode}`))
+            fail(new Error(`Unexpected status code: ${res.statusCode}`))
             return
           }
           completed++
           if (completed === total) {
-            agent.destroy()
             resolve()
           } else {
             next()
@@ -71,14 +103,7 @@ function sendRequests (port, total, concurrency) {
         })
       })
 
-      req.on('error', (err) => {
-        if (!failed) {
-          failed = true
-          agent.destroy()
-          reject(err)
-        }
-      })
-
+      req.on('error', fail)
       req.end()
     }
 
@@ -114,18 +139,24 @@ function benchRunWithId () {
 
 async function benchHttp (setupServer) {
   const { port, close } = await setupServer()
+  const agent = new http.Agent({
+    keepAlive: true,
+    maxSockets: HTTP_CONCURRENCY
+  })
   try {
-    await sendRequests(port, HTTP_WARMUP, HTTP_CONCURRENCY)
+    await verifyResponse(port, agent)
+    await sendRequests(port, HTTP_WARMUP, HTTP_CONCURRENCY, agent)
 
     const samples = []
     for (let run = 0; run < RUNS; run++) {
       const start = performance.now()
-      await sendRequests(port, HTTP_REQUESTS, HTTP_CONCURRENCY)
+      await sendRequests(port, HTTP_REQUESTS, HTTP_CONCURRENCY, agent)
       const elapsedMs = performance.now() - start
       samples.push((HTTP_REQUESTS / elapsedMs) * 1000)
     }
     return samples
   } finally {
+    agent.destroy()
     await close()
   }
 }

@@ -371,9 +371,9 @@ await rTracer.runWithId(myAsyncFn)
   }))
   ```
 
-  Similarly, pass an explicit ID to `runWithId(fn, uuidv1())` if you need UUID v1 outside of HTTP requests.
+  Similarly, pass an explicit ID to `runWithId(fn, uuidv1())` if you need UUID v1 outside of HTTP requests. Note that `uuid` v12+ is ESM-only: use `import { v1 as uuidv1 } from 'uuid'`, Node.js 20.19+/22.12+ (`require(esm)`), or `uuid@^11` for CommonJS on older Node.js versions.
 
-* **Minimum Node.js version is 16.0.0.** Earlier v2 releases supported Node.js 12.17+ / 14+. If you still run on Node.js < 16, stay on `cls-rtracer` v2.
+* **Minimum Node.js version is 16.0.0.** Earlier v2 releases (`<=2.6.4`) supported Node.js 12.17+ / 14+. If you still run on Node.js < 16, stay on `cls-rtracer` `<=2.6.4`.
 
 ## Troubleshooting
 
