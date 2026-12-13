@@ -8,6 +8,10 @@ const pluginName = 'cls-rtracer'
 
 const als = new AsyncLocalStorage()
 
+// Wrap uuidv1 so arguments passed by middlewares (e.g. req) are not
+// forwarded as uuid.v1 options.
+const defaultIdFactory = () => uuidv1()
+
 const wrapHttpEmitters = (req, res) => {
   const asyncResource = new AsyncResource('cls-rtracer')
   wrapEmitter(req, asyncResource)
@@ -42,7 +46,7 @@ const expressMiddleware = (setResHeaderFn) => {
   return ({
     useHeader = false,
     headerName = 'X-Request-Id',
-    requestIdFactory = uuidv1,
+    requestIdFactory = defaultIdFactory,
     echoHeader = false
   } = {}) => {
     return (req, res, next) => {
@@ -84,7 +88,7 @@ const fastifyPlugin = (fastify, options, next) => {
     useHeader = false,
     headerName = 'X-Request-Id',
     useFastifyRequestId = false,
-    requestIdFactory = uuidv1,
+    requestIdFactory = defaultIdFactory,
     echoHeader = false
   } = options
 
@@ -129,7 +133,7 @@ fastifyPlugin[Symbol.for('fastify.display-name')] = pluginName
 const koaMiddleware = ({
   useHeader = false,
   headerName = 'X-Request-Id',
-  requestIdFactory = uuidv1,
+  requestIdFactory = defaultIdFactory,
   echoHeader = false
 } = {}) => {
   return (ctx, next) => {
@@ -166,7 +170,7 @@ const koaMiddleware = ({
 const koaV1Middleware = ({
   useHeader = false,
   headerName = 'X-Request-Id',
-  requestIdFactory = uuidv1,
+  requestIdFactory = defaultIdFactory,
   echoHeader = false
 } = {}) => {
   return function * (next) {
@@ -202,7 +206,7 @@ const hapiPlugin = ({
     const {
       useHeader = false,
       headerName = 'X-Request-Id',
-      requestIdFactory = uuidv1,
+      requestIdFactory = defaultIdFactory,
       echoHeader = false
     } = options
 
@@ -243,7 +247,7 @@ const hapiPlugin = ({
  * @param {*} id optional id to be available in the function
  */
 const runWithId = (fn, id) => {
-  id = id || uuidv1()
+  id = id || defaultIdFactory()
   return als.run(id, fn)
 }
 
