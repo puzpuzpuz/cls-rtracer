@@ -43,7 +43,8 @@
     "cover": "jest --coverage --coverageReporters=lcov",
     "test": "jest",
     "lint": "standard",
-    "check-type": "tsc --types node index.d.ts"
+    "check-type": "tsc --types node index.d.ts",
+    "bench": "node benchmarks/bench.js"
   },
   "repository": {
     "type": "git",
