@@ -356,6 +356,25 @@ rTracer.runWithId(() => {
 await rTracer.runWithId(myAsyncFn)
 ```
 
+## Migrating from v2 to v3
+
+`cls-rtracer` v3 keeps the same public API as v2, with two breaking changes:
+
+* **Default request IDs are now UUID v4 instead of UUID v1.** The `uuid` runtime dependency has been replaced with Node.js's built-in `crypto.randomUUID()`, giving `cls-rtracer` zero runtime dependencies. Most applications treat request IDs as opaque strings and need no code changes. If you rely on UUID v1 (for example, time-based ordering or UUID v1 validation), install `uuid` and pass a custom `requestIdFactory`:
+
+  ```javascript
+  const { v1: uuidv1 } = require('uuid')
+
+  app.use(rTracer.expressMiddleware({
+    // Wrap uuidv1 so the request object is not forwarded as uuid options
+    requestIdFactory: () => uuidv1()
+  }))
+  ```
+
+  Similarly, pass an explicit ID to `runWithId(fn, uuidv1())` if you need UUID v1 outside of HTTP requests.
+
+* **Minimum Node.js version is 16.0.0.** Earlier v2 releases supported Node.js 12.17+ / 14+. If you still run on Node.js < 16, stay on `cls-rtracer` v2.
+
 ## Troubleshooting
 
 To avoid weird behavior:
