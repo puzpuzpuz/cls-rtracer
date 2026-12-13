@@ -7,7 +7,7 @@
 
 Request Tracer - Express & Koa middlewares and Fastify & Hapi plugins for CLS-based request id generation, batteries included. An out-of-the-box solution for adding request ids into your logs. Check out [this blog post](https://medium.com/@apechkurov/request-id-tracing-in-node-js-applications-c517c7dab62d) that describes the rationale behind `cls-rtracer`.
 
-Automatically generates a UUID V1 value as the id for each request and stores it in `AsyncLocalStorage` (CLS core API, see [this blog post](https://itnext.io/one-node-js-cls-api-to-rule-them-all-1670ac66a9e8)). Optionally, if the request contains `X-Request-Id` header, uses its value instead. Allows to obtain the generated request id anywhere in your routes later and use it for logging or any other purposes.
+Automatically generates a UUID v4 value as the id for each request and stores it in `AsyncLocalStorage` (CLS core API, see [this blog post](https://itnext.io/one-node-js-cls-api-to-rule-them-all-1670ac66a9e8)). Optionally, if the request contains `X-Request-Id` header, uses its value instead. Allows to obtain the generated request id anywhere in your routes later and use it for logging or any other purposes.
 
 Tested and works fine with Express v5, Fastify v2 and v5, Koa v1 and v3, and Hapi v21.
 
@@ -315,7 +315,7 @@ These are the available config options for the middleware/plugin functions. All 
   // Request/response header name, case insensitive (default: 'X-Request-Id').
   // Used if useHeader/echoHeader is set to true.
   headerName: 'X-Request-Id',
-  // A custom function to generate your request ids (default: UUID v1).
+  // A custom function to generate your request ids (default: UUID v4).
   // The function will receive the intercepted request (as-is from the framework
   // being used) as its first argument. The returned id could be a usual string,
   // or a number, or any custom object, like in the example below.
@@ -332,7 +332,7 @@ These are the available config options for the middleware/plugin functions. All 
 
 ## Advanced features
 
-If you need something different from the default UUID v1 for id generation, you should use the `requestIdFactory` function available in the middleware/plugin config. Note that this function allows storing any object as the id, not only primitive values or strings.
+If you need something different from the default UUID v4 for id generation, you should use the `requestIdFactory` function available in the middleware/plugin config. Note that this function allows storing any object as the id, not only primitive values or strings.
 
 In certain situations you may want to have an id available outside of the request handler scope, say, in a code that acts as a background job. In this case you may use the `runWithId()` function:
 

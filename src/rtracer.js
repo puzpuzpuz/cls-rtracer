@@ -1,16 +1,16 @@
 'use strict'
 
 const { wrapEmitter } = require('./util')
-const { v1: uuidv1 } = require('uuid')
+const { randomUUID } = require('crypto')
 const { AsyncLocalStorage, AsyncResource } = require('async_hooks')
 
 const pluginName = 'cls-rtracer'
 
 const als = new AsyncLocalStorage()
 
-// Wrap uuidv1 so arguments passed by middlewares (e.g. req) are not
-// forwarded as uuid.v1 options.
-const defaultIdFactory = () => uuidv1()
+// Wrap randomUUID so arguments passed by middlewares (e.g. req) are not
+// forwarded as randomUUID options.
+const defaultIdFactory = () => randomUUID()
 
 const wrapHttpEmitters = (req, res) => {
   const asyncResource = new AsyncResource('cls-rtracer')
@@ -39,7 +39,7 @@ const expressMiddleware = (setResHeaderFn) => {
    * @param {string} options.headerName request header name, used if `useHeader`/`echoHeader` is set to `true`
    *                                    (default: `X-Request-Id`)
    * @param {function} options.requestIdFactory function used to generate request ids
-   *                                    (default: UUIDs v1)
+   *                                    (default: UUIDs v4)
    * @param {boolean} options.echoHeader injects `headerName` header into the response
    *                                    (default: `false`)
    */
@@ -79,7 +79,7 @@ const expressMiddleware = (setResHeaderFn) => {
  * @param {boolean} options.useFastifyRequestId respect Fastify request id flag
  *                                    (default: `false`)
  * @param {function} options.requestIdFactory function used to generate request ids
- *                                    (default: UUIDs v1)
+ *                                    (default: UUIDs v4)
  * @param {boolean} options.echoHeader injects `headerName` header into the response
  *                                    (default: `false`)
  */
@@ -126,7 +126,7 @@ fastifyPlugin[Symbol.for('fastify.display-name')] = pluginName
  * @param {string} options.headerName request header name, used if `useHeader`/`echoHeader` is set to `true`
  *                                    (default: `X-Request-Id`)
  * @param {function} options.requestIdFactory function used to generate request ids
- *                                    (default: UUIDs v1)
+ *                                    (default: UUIDs v4)
  * @param {boolean} options.echoHeader injects `headerName` header into the response
  *                                    (default: `false`)
  */
@@ -163,7 +163,7 @@ const koaMiddleware = ({
  * @param {string} options.headerName request header name, used if `useHeader`/`echoHeader` is set to `true`
  *                                    (default: `X-Request-Id`)
  * @param {function} options.requestIdFactory function used to generate request ids
- *                                    (default: UUIDs v1)
+ *                                    (default: UUIDs v4)
  * @param {boolean} options.echoHeader injects `headerName` header into the response
  *                                    (default: `false`)
  */

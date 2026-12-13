@@ -3,7 +3,7 @@
 
 const { runWithId, id } = require('../index')
 
-const UUID_V1_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-1[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 describe('runWithId', () => {
   test('runs function in scope of generated id', (done) => {
@@ -11,7 +11,7 @@ describe('runWithId', () => {
 
     runWithId(() => {
       const availableId = id()
-      expect(availableId).toMatch(UUID_V1_REGEX)
+      expect(availableId).toMatch(UUID_V4_REGEX)
 
       setTimeout(() => {
         expect(id()).toEqual(availableId)
